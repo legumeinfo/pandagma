@@ -210,12 +210,12 @@ run_search_families() {
       base=$(basename "$filepath" ."$faa")
       echo "  Search $base.$faa against a sampling of sequences in families in 19_palmp to determine best family match"
       echo "  mmseqs easy-search $filepath 19_palmp.sample.faa 33_fam_match/$base.x.19_palmp.fam_ID.m8 \\"
-      echo "    33_mmseqs_tmp --search-type ${SEQTYPE} --cov-mode 0 -c ${clust_cov} 1>/dev/null"
+      echo "    33_mmseqs_tmp --search-type ${SEQTYPE} --cov-mode 2 -c ${clust_cov} 1>/dev/null"
       mmseqs easy-search "$filepath" \
                          19_palmp.sample.faa \
                          33_fam_match/"$base".x.19_palmp.fam_ID.m8 \
                          33_mmseqs_tmp \
-                         --search-type ${SEQTYPE} --cov-mode 0 -c "${clust_cov}" 1>/dev/null
+                         --search-type ${SEQTYPE} --cov-mode 2 -c "${clust_cov}" 1>/dev/null
     done
 
     # In the regex below, the targets look like GeneFamID__GeneID  ... and the __GeneID is discarded (leaving 12 columns)
