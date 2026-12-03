@@ -3,6 +3,8 @@ Pandagma is a collection of tools for calculating pangene sets and gene families
 
 Authors: Steven Cannon, Hyunoh Lee, Nathan Weeks, Joel Berendzen, 2020-2025.
 
+Citation: Cannon SB, Lee HO, Weeks NT, Berendzen J. Pandagma: a tool for identifying pan-gene sets and gene families at desired evolutionary depths and accommodating whole-genome duplications. Bioinformatics. 2024 Sep 2;40(9):btae526. doi: 10.1093/bioinformatics/btae526. PMID: 39180716; PMCID: PMC11377846.
+
 ### Overview
 
 The Pandagma software package provides methods for efficiently and sensitively identifying
