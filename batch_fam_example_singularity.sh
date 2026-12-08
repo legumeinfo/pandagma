@@ -43,6 +43,7 @@ singularity exec $IMAGE pandagma fam -c $CONFIG
 #singularity exec $IMAGE pandagma fam -c $CONFIG -s align_protein
 #singularity exec $IMAGE pandagma fam -c $CONFIG -s model_and_trim
 #singularity exec $IMAGE pandagma fam -c $CONFIG -s calc_trees
+#singularity exec $IMAGE pandagma fam -c $CONFIG -s xfr_aligns_trees
 #singularity exec $IMAGE pandagma fam -c $CONFIG -s summarize
 
 ##########
