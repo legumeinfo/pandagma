@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 
-version="2026-08-06"
+version="2026-12-03"
 
 set -o errexit -o errtrace -o nounset -o pipefail -o posix
 
@@ -141,7 +141,15 @@ run_align_protein() {
 ##########
 run_model_and_trim() {
   cd "${WORK_DIR}" || exit
-  
+
+  case $scriptname in
+    'pandagma pan')  dir_prefix=2 ;;
+    'pandagma fam')  dir_prefix=2 ;;
+    'pandagma fsup') dir_prefix=4
+  esac
+  echo; echo "== Calculate trees =="
+  cd "${WORK_DIR}"
+
   echo; echo "== Build HMMs =="
 
   mkdir -p 21_hmm
@@ -153,37 +161,37 @@ run_model_and_trim() {
   wait
 
   echo; echo "== Realign to HMMs =="
-  mkdir -p 22_hmmalign
+  mkdir -p ${dir_prefix}2_hmmalign
   for filepath in 21_hmm/*; do
     file=$(basename "$filepath");
     # printf "%s " "$file"
-    hmmalign --trim --outformat A2M -o 22_hmmalign/"$file" 21_hmm/"$file" 19_palmp/"$file" &
+    hmmalign --trim --outformat A2M -o ${dir_prefix}2_hmmalign/"$file" 21_hmm/"$file" 19_palmp/"$file" &
     if [[ $(jobs -r -p | wc -l) -ge $((NPROC/2)) ]]; then wait -n; fi
   done
   wait
   echo
 
   echo; echo "== Trim HMM alignments to match-states =="
-  mkdir -p 23_hmmalign_trim1
-  for filepath in 22_hmmalign/*; do
+  mkdir -p ${dir_prefix}3_hmmalign_trim1
+  for filepath in ${dir_prefix}2_hmmalign/*; do
     file=$(basename "$filepath");
     # printf "%s " "$file"
     perl -ne 'if ($_ =~ />/) {print $_} else {$line = $_; $line =~ s/[a-z]//g; print $line}' "$filepath" |
-      sed '/^$/d' > 23_hmmalign_trim1/"$file" &
+      sed '/^$/d' > ${dir_prefix}3_hmmalign_trim1/"$file" &
     if [[ $(jobs -r -p | wc -l) -ge $((NPROC/2)) ]]; then wait -n; fi
   done
   wait
   echo
 
   echo; echo "== Filter alignments prior to tree calculation =="
-  mkdir -p 23_hmmalign_trim2 23_hmmalign_trim2_log
+  mkdir -p ${dir_prefix}3_hmmalign_trim2 ${dir_prefix}3_hmmalign_trim2_log
   min_depth=3
   min_pct_depth=20
   min_pct_aligned=20
-  for filepath in 23_hmmalign_trim1/*; do
+  for filepath in ${dir_prefix}3_hmmalign_trim1/*; do
     file=$(basename "$filepath")
     # printf "%s " "$file"
-    filter_align.pl -in "$filepath" -out 23_hmmalign_trim2/"$file" -log 23_hmmalign_trim2_log/"$file" \
+    filter_align.pl -in "$filepath" -out ${dir_prefix}3_hmmalign_trim2/"$file" -log ${dir_prefix}3_hmmalign_trim2_log/"$file" \
                     -depth $min_depth -pct_depth $min_pct_depth -min_pct_aligned $min_pct_aligned &
     if [[ $(jobs -r -p | wc -l) -ge $((NPROC/2)) ]]; then wait -n; fi
   done
@@ -191,8 +199,8 @@ run_model_and_trim() {
   echo
 
   # Remove any zero-length alignments
-  find 43_hmmalign_trim2 -size 0c  -print0 | xargs -I{} -0 echo "  Remove zero-length file " {} >&2
-  find 43_hmmalign_trim2 -size 0c -delete
+  find ${dir_prefix}3_hmmalign_trim2 -size 0c  -print0 | xargs -I{} -0 echo "  Remove zero-length file " {} >&2
+  find ${dir_prefix}3_hmmalign_trim2 -size 0c -delete
 }
 
 run_calc_trees() {
